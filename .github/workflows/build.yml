@@ -41,6 +41,12 @@ jobs:
           a=$(realpath up/*anylinux*.AppImage); chmod +x "$a"
           (cd ai && "$a" --appimage-extract >/dev/null)
           rm ai/AppDir/shared/bin/partydeck && cp "$bin" ai/AppDir/shared/bin/partydeck
+          # The AppImage packer rewrote /usr/<dir> paths in the official binary to same-length /tmp/<random> links into
+          # the AppImage (its hook records the names); do the same, or PartyDeck can't find its res/ files.
+          eval "$(grep -E '^_tmp_(bin|lib|share)=' ai/AppDir/bin/01-path-mapping-hardcoded.hook)"
+          for d in bin lib share; do v=$(eval echo "\$_tmp_$d")
+            [ -n "$v" ] && sed -i "s|/usr/$d|/tmp/$v|g" ai/AppDir/shared/bin/partydeck; done
+          grep -a -c '/usr/share' ai/AppDir/shared/bin/partydeck && { echo "unmapped /usr/share left"; exit 1; } || true
           curl -fsSL -o dwarfs-universal https://github.com/mhx/dwarfs/releases/download/v0.15.10/dwarfs-universal-0.15.10-Linux-x86_64
           chmod +x dwarfs-universal  # picks its tool from argv0: keep this name
           ./dwarfs-universal --tool=mkdwarfs -i ai/AppDir -o payload.dwarfs -l7 --log-level=warn
