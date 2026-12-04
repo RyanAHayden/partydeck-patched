@@ -1,6 +1,6 @@
 # The newest official PartyDeck release with patches/*.patch (see README). Only the main binary changes: it's built in
 # upstream's SteamOS (Holo) toolchain image, then swapped into both official release files.
-# Published as release <tag>-p<patches hash>. The hourly check takes seconds when there's nothing new.
+# Published as release <tag>-p<hash of the patches and this file>. The hourly check takes seconds when there's nothing new.
 # Rebuild by hand: gh workflow run build.yml
 # ponytail: GitHub pauses schedules after 60 days without a repo commit; re-enable in the Actions tab if so.
 name: Build
@@ -19,7 +19,7 @@ jobs:
         id: v
         run: |
           tag=$(gh release view --repo partydeck/partydeck --json tagName --jq .tagName)
-          rel="$tag-p$(cat patches/*.patch | git hash-object --stdin | cut -c1-7)"
+          rel="$tag-p$(cat patches/*.patch .github/workflows/build.yml | git hash-object --stdin | cut -c1-7)"
           echo "tag=$tag rel=$rel"; echo "tag=$tag" >> "$GITHUB_OUTPUT"; echo "rel=$rel" >> "$GITHUB_OUTPUT"
           gh release view "$rel" >/dev/null 2>&1 && echo done=1 >> "$GITHUB_OUTPUT" || true
       - name: Build patched binary

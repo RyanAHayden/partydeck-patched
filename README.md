@@ -20,8 +20,8 @@ two files is exactly what the official release ships.
 
 ## Updating
 
-The release tag is the official version plus a hash of the patches, such as `v0.8.7-f-p1a2b3c4`. A new tag
-means a new upstream release or changed patches. To always run the newest build, download
+The release tag is the official version plus a hash of the patches and the build workflow, such as `v0.8.7-f-p1a2b3c4`. A new tag
+means a new upstream release or a change here. To always run the newest build, download
 `releases/latest/download/<file name>` from this repository before starting PartyDeck.
 
 PartyDeck's own "update available" notice tracks the official releases, so it can appear for up to an hour
