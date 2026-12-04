@@ -1,0 +1,54 @@
+# The newest official PartyDeck release with patches/*.patch (see README). Only the main binary changes: it's built in
+# upstream's SteamOS (Holo) toolchain image, then swapped into both official release files.
+# Published as release <tag>-p<patches hash>. The hourly check takes seconds when there's nothing new.
+# Rebuild by hand: gh workflow run build.yml
+# ponytail: GitHub pauses schedules after 60 days without a repo commit; re-enable in the Actions tab if so.
+name: Build
+on:
+  schedule: [{ cron: "23 * * * *" }]
+  workflow_dispatch:
+  push: { branches: [main], paths: [patches/**, .github/workflows/build.yml] }
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Anything new?
+        id: v
+        run: |
+          tag=$(gh release view --repo partydeck/partydeck --json tagName --jq .tagName)
+          rel="$tag-p$(cat patches/*.patch | git hash-object --stdin | cut -c1-7)"
+          echo "tag=$tag rel=$rel"; echo "tag=$tag" >> "$GITHUB_OUTPUT"; echo "rel=$rel" >> "$GITHUB_OUTPUT"
+          gh release view "$rel" >/dev/null 2>&1 && echo done=1 >> "$GITHUB_OUTPUT" || true
+      - name: Build patched binary
+        if: ${{ !steps.v.outputs.done }}
+        run: |
+          git clone -q --depth 1 --branch "${{ steps.v.outputs.tag }}" https://github.com/partydeck/partydeck src
+          git -C src apply "$PWD"/patches/*.patch
+          # same image upstream's dist/Dockerfile.holo pins: SteamOS's glibc
+          docker run --rm -v "$PWD/src:/src" -w /src -e RUSTUP_HOME=/.rustup -e PATH=/.cargo/bin:/usr/bin:/bin \
+            ghcr.io/steamdeckhomebrew/holo-toolchain-rust@sha256:818de45e147f35798c66498380b31bd1fe8bf75afdf0a22b027053706836faf1 \
+            sh -c 'pacman -Sy --noconfirm --needed openssl pkgconf base-devel >/dev/null && cargo build --release && strip target/release/partydeck'
+      - name: Swap it into the official release files
+        if: ${{ !steps.v.outputs.done }}
+        run: |
+          mkdir up out so ai
+          gh release download "${{ steps.v.outputs.tag }}" --repo partydeck/partydeck -D up -p '*SteamOS-x86_64.tar.gz' -p '*anylinux-x86_64.AppImage'
+          bin=src/target/release/partydeck
+          tar xzf up/*SteamOS*.tar.gz -C so && cp "$bin" so/partydeck && tar czf out/partydeck-SteamOS-x86_64.tar.gz -C so .
+          a=$(realpath up/*anylinux*.AppImage); chmod +x "$a"
+          (cd ai && "$a" --appimage-extract >/dev/null)
+          rm ai/AppDir/shared/bin/partydeck && cp "$bin" ai/AppDir/shared/bin/partydeck
+          curl -fsSL -o dwarfs-universal https://github.com/mhx/dwarfs/releases/download/v0.15.10/dwarfs-universal-0.15.10-Linux-x86_64
+          chmod +x dwarfs-universal  # picks its tool from argv0: keep this name
+          ./dwarfs-universal --tool=mkdwarfs -i ai/AppDir -o payload.dwarfs -l7 --log-level=warn
+          o=out/partydeck-anylinux-x86_64.AppImage
+          head -c "$("$a" --appimage-offset)" "$a" > "$o" && cat payload.dwarfs >> "$o" && chmod +x "$o"
+          "$o" --help | head -1
+      - name: Publish
+        if: ${{ !steps.v.outputs.done }}
+        run: |
+          gh release create "${{ steps.v.outputs.rel }}" out/* --latest --title "PartyDeck ${{ steps.v.outputs.tag }}, patched" \
+            --notes "Official PartyDeck ${{ steps.v.outputs.tag }} with the patches in patches/ (see the README). SteamOS: the tar.gz; other Linux: the AppImage."

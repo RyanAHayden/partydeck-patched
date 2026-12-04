@@ -1,0 +1,21 @@
+diff --git i/src/app/app.rs w/src/app/app.rs
+index 01ad418..0589f61 100644
+--- i/src/app/app.rs
++++ w/src/app/app.rs
+@@ -137,6 +137,16 @@ impl eframe::App for PartyApp {
+     }
+ 
+     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
++        // Fullscreen: keep the UI 560 points tall on the window's real height. main.rs sizes it from the monitor at
++        // start, but --kwin's nested session can be shown smaller than the monitor (desktop scaling, a tiled window).
++        if ctx.input(|i| i.viewport().fullscreen) == Some(true) {
++            let zoom = ctx.screen_rect().height() * ctx.pixels_per_point()
++                / 560.0
++                / ctx.native_pixels_per_point().unwrap_or(1.0);
++            if (zoom - ctx.zoom_factor()).abs() > 0.01 {
++                ctx.set_zoom_factor(zoom);
++            }
++        }
+         egui::TopBottomPanel::top("menu_nav_panel").show(ctx, |ui| {
+             if self.task.is_some() {
+                 ui.disable();
