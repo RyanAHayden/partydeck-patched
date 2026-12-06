@@ -37,10 +37,13 @@ jobs:
           mkdir up out so ai
           gh release download "${{ steps.v.outputs.tag }}" --repo partydeck/partydeck -D up -p '*SteamOS-x86_64.tar.gz' -p '*anylinux-x86_64.AppImage'
           bin=src/target/release/partydeck
-          tar xzf up/*SteamOS*.tar.gz -C so && cp "$bin" so/partydeck && tar czf out/partydeck-SteamOS-x86_64.tar.gz -C so .
+          # and the KWin scripts, which ship as files beside it (patches change them too)
+          tar xzf up/*SteamOS*.tar.gz -C so && cp "$bin" so/partydeck && cp src/res/splitscreen_kwin*.js so/res/
+          tar czf out/partydeck-SteamOS-x86_64.tar.gz -C so .
           a=$(realpath up/*anylinux*.AppImage); chmod +x "$a"
           (cd ai && "$a" --appimage-extract >/dev/null)
           rm ai/AppDir/shared/bin/partydeck && cp "$bin" ai/AppDir/shared/bin/partydeck
+          cp src/res/splitscreen_kwin*.js ai/AppDir/share/partydeck/
           # The AppImage packer rewrote /usr/<dir> paths in the official binary to same-length /tmp/<random> links into
           # the AppImage (its hook records the names); do the same, or PartyDeck can't find its res/ files.
           eval "$(grep -E '^_tmp_(bin|lib|share)=' ai/AppDir/bin/01-path-mapping-hardcoded.hook)"

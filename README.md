@@ -7,7 +7,7 @@ checks for a new official release every hour, applies the patches below, and pub
 - `partydeck-SteamOS-x86_64.tar.gz`, for SteamOS (Steam Deck)
 - `partydeck-anylinux-x86_64.AppImage`, for other Linux distributions
 
-Only PartyDeck's main program is rebuilt, in the same SteamOS build image upstream uses. Everything else in the
+Only PartyDeck's main program is rebuilt, and its KWin splitscreen scripts replaced, in the same SteamOS build image upstream uses. Everything else in the
 two files is exactly what the official release ships.
 
 ## Changes
@@ -18,6 +18,7 @@ two files is exactly what the official release ships.
 | [`2-no-vsync`](patches/2-no-vsync.patch) | Turns vsync off for PartyDeck's own window. With vsync on, the window freezes whenever it has focus but isn't visible (another workspace, or under the games), and the desktop reports it as not responding. Redraws were already capped at 30 fps. |
 | [`3-fit-window`](patches/3-fit-window.patch) | In fullscreen, sizes the interface to the window's real height instead of the monitor's. The interface was too big when the window is smaller than the monitor, such as `--kwin` with desktop scaling or a tiled window. |
 | [`4-no-lockscreen`](patches/4-no-lockscreen.patch) | Starts `--kwin`'s nested KWin without its lock screen. It followed the login session's lock signal, so when the desktop locked (idle, or after sleep) the nested session locked too and put every player's game behind a password prompt. |
+| [`5-player-order`](patches/5-player-order.patch) | Splitscreen places the games in player order. It placed them in the order their windows appeared, so a game that started faster could take player 1's spot. |
 
 ## Updating
 

@@ -1,0 +1,32 @@
+diff --git i/res/splitscreen_kwin.js w/res/splitscreen_kwin.js
+index c07489f..72cc5e9 100755
+--- i/res/splitscreen_kwin.js
++++ w/res/splitscreen_kwin.js
+@@ -42,6 +42,11 @@ function getGamescopeClients() {
+       gamescopeClients.push(allClients[i]);
+     }
+   }
++  // Player order: PartyDeck starts the instances in order, so their PIDs are; the window list is in the order
++  // the windows appeared, which varies with how fast each game starts
++  gamescopeClients.sort(function (a, b) {
++    return a.pid - b.pid;
++  });
+   return gamescopeClients;
+ }
+ 
+diff --git i/res/splitscreen_kwin_vertical.js w/res/splitscreen_kwin_vertical.js
+index b5cfce4..8975bae 100644
+--- i/res/splitscreen_kwin_vertical.js
++++ w/res/splitscreen_kwin_vertical.js
+@@ -42,6 +42,11 @@ function getGamescopeClients() {
+       gamescopeClients.push(allClients[i]);
+     }
+   }
++  // Player order: PartyDeck starts the instances in order, so their PIDs are; the window list is in the order
++  // the windows appeared, which varies with how fast each game starts
++  gamescopeClients.sort(function (a, b) {
++    return a.pid - b.pid;
++  });
+   return gamescopeClients;
+ }
+ 
