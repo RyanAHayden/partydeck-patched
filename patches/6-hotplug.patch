@@ -1,0 +1,74 @@
+diff --git i/src/app/app.rs w/src/app/app.rs
+index 0589f61..8077345 100644
+--- i/src/app/app.rs
++++ w/src/app/app.rs
+@@ -43,6 +43,9 @@ pub struct PartyApp {
+     pub input_devices: Vec<InputDevice>,
+     pub instances: Vec<Instance>,
+     pub instance_add_dev: Option<usize>,
++    /// /dev/input as last seen, and when it last changed: hotplug rescans once it has settled
++    pub input_nodes: Vec<std::ffi::OsString>,
++    pub input_nodes_changed: Option<std::time::Instant>,
+     pub profiles: Vec<String>,
+ 
+     pub handlers: Vec<Handler>,
+@@ -89,6 +92,8 @@ impl PartyApp {
+             infotext: String::new(),
+             monitors,
+             input_devices,
++            input_nodes: Vec::new(),
++            input_nodes_changed: None,
+             instances: Vec::new(),
+             instance_add_dev: None,
+             handlers,
+@@ -130,6 +135,7 @@ impl eframe::App for PartyApp {
+         if !raw_input.focused || self.task.is_some() {
+             return;
+         }
++        self.refresh_input_devices();
+         match self.cur_page {
+             MenuPage::Instances => self.handle_devices_instance_menu(),
+             _ => self.handle_gamepad_gui(raw_input),
+@@ -317,6 +323,42 @@ impl PartyApp {
+         }
+     }
+ 
++    /// Hotplug: rescans the devices when /dev/input changes. Players keep their devices (matched by path); one whose
++    /// devices are all gone is removed.
++    fn refresh_input_devices(&mut self) {
++        let mut nodes: Vec<_> = std::fs::read_dir("/dev/input")
++            .into_iter()
++            .flatten()
++            .flatten()
++            .map(|e| e.file_name())
++            .collect();
++        nodes.sort();
++        if nodes != self.input_nodes {
++            self.input_nodes = nodes;
++            self.input_nodes_changed = Some(std::time::Instant::now());
++            return;
++        }
++        // Wait for udev to give a new node its permissions; opening it too early skips it for good
++        match self.input_nodes_changed {
++            Some(t) if t.elapsed() >= std::time::Duration::from_millis(500) => self.input_nodes_changed = None,
++            _ => return,
++        }
++        let old: Vec<String> = self.input_devices.iter().map(|d| d.path().to_string()).collect();
++        self.input_devices = scan_input_devices(&self.options.pad_filter_type);
++        for inst in &mut self.instances {
++            inst.devices = inst
++                .devices
++                .iter()
++                .filter_map(|&d| self.input_devices.iter().position(|n| n.path() == old[d]))
++                .collect();
++        }
++        let players = self.instances.len();
++        self.instances.retain(|inst| !inst.devices.is_empty());
++        if self.instances.len() != players {
++            self.instance_add_dev = None;
++        }
++    }
++
+     fn handle_devices_instance_menu(&mut self) {
+         let mut i = 0;
+         while i < self.input_devices.len() {

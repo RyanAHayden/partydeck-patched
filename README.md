@@ -19,6 +19,7 @@ two files is exactly what the official release ships.
 | [`3-fit-window`](patches/3-fit-window.patch) | In fullscreen, sizes the interface to the window's real height instead of the monitor's. The interface was too big when the window is smaller than the monitor, such as `--kwin` with desktop scaling or a tiled window. |
 | [`4-no-lockscreen`](patches/4-no-lockscreen.patch) | Starts `--kwin`'s nested KWin without its lock screen. It followed the login session's lock signal, so when the desktop locked (idle, or after sleep) the nested session locked too and put every player's game behind a password prompt. |
 | [`5-player-order`](patches/5-player-order.patch) | Splitscreen places the games in player order. It placed them in the order their windows appeared, so a game that started faster could take player 1's spot. |
+| [`6-hotplug`](patches/6-hotplug.patch) | Controllers plugged in while PartyDeck is open show up by themselves, without the 🎮🔄 button (which also removed every player). Players keep their controllers; a player whose controllers are all unplugged is removed. |
 
 ## Updating
 
