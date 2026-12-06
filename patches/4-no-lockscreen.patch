@@ -1,13 +1,12 @@
-diff --git i/src/main.rs w/src/main.rs
-index 8086215..c01767f 100755
---- i/src/main.rs
+diff --git c/src/main.rs w/src/main.rs
+index 6796915..c14a10c 100755
+--- c/src/main.rs
 +++ w/src/main.rs
-@@ -102,6 +102,9 @@ fn main() -> eframe::Result {
+@@ -102,6 +102,8 @@ fn main() -> eframe::Result {
          cmd.arg("--height");
          cmd.arg(h.to_string());
          cmd.arg("--exit-with-session");
-+        // No lock screen: it follows the login session's lock signal, so a desktop locking (idle, or on resume) would
-+        // lock the nested session too and put every player's game behind a password prompt.
++        // Don't lock the nested session when the desktop locks
 +        cmd.arg("--no-lockscreen");
          cmd.env("PARTYDECK_SCREEN_WIDTH", w.to_string());
          cmd.env("PARTYDECK_SCREEN_HEIGHT", h.to_string());

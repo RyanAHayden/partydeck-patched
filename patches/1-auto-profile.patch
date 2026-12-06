@@ -1,16 +1,16 @@
-diff --git i/src/app/app.rs w/src/app/app.rs
-index 01ad418..2de51fd 100644
---- i/src/app/app.rs
+diff --git c/src/app/app.rs w/src/app/app.rs
+index 01ad418..196a24b 100644
+--- c/src/app/app.rs
 +++ w/src/app/app.rs
 @@ -345,10 +345,16 @@ impl PartyApp {
                              }
                          }
                          None => {
-+                            // New player: first saved profile no other player has; guest only once they're all taken
++                            // Use the first profile that isn't taken, or guest if they all are
 +                            let profile = self
 +                                .profiles
 +                                .iter()
-+                                .find(|p| !self.instances.iter().any(|inst| inst.profile.as_ref() == Some(*p)))
++                                .find(|p| !self.is_profile_in_any_instance(p))
 +                                .cloned();
                              self.instances.push(Instance {
                                  devices: vec![i],
@@ -20,3 +20,19 @@ index 01ad418..2de51fd 100644
                                  monitor: 0,
                                  width: 0,
                                  height: 0,
+@@ -426,6 +432,15 @@ impl PartyApp {
+         false
+     }
+ 
++    fn is_profile_in_any_instance(&self, profile: &str) -> bool {
++        for instance in &self.instances {
++            if instance.profile.as_deref() == Some(profile) {
++                return true;
++            }
++        }
++        false
++    }
++
+     fn is_device_in_instance(&self, instance_index: usize, dev: usize) -> bool {
+         if self.instances[instance_index].devices.contains(&dev) {
+             return true;

@@ -1,13 +1,12 @@
-diff --git i/src/app/app.rs w/src/app/app.rs
-index 01ad418..0589f61 100644
---- i/src/app/app.rs
+diff --git c/src/app/app.rs w/src/app/app.rs
+index 196a24b..4c2912c 100644
+--- c/src/app/app.rs
 +++ w/src/app/app.rs
-@@ -137,6 +137,16 @@ impl eframe::App for PartyApp {
+@@ -137,6 +137,15 @@ impl eframe::App for PartyApp {
      }
  
      fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-+        // Fullscreen: keep the UI 560 points tall on the window's real height. main.rs sizes it from the monitor at
-+        // start, but --kwin's nested session can be shown smaller than the monitor (desktop scaling, a tiled window).
++        // Scale the fullscreen UI to the window's height, which can be smaller than the monitor's
 +        if ctx.input(|i| i.viewport().fullscreen) == Some(true) {
 +            let zoom = ctx.screen_rect().height() * ctx.pixels_per_point()
 +                / 560.0
