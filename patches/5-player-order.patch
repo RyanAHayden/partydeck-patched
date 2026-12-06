@@ -1,12 +1,12 @@
 diff --git c/res/splitscreen_kwin.js w/res/splitscreen_kwin.js
-index c07489f..8eb2615 100755
+index c07489f..9250c9c 100755
 --- c/res/splitscreen_kwin.js
 +++ w/res/splitscreen_kwin.js
 @@ -42,6 +42,10 @@ function getGamescopeClients() {
        gamescopeClients.push(allClients[i]);
      }
    }
-+  // Sort by PID so the instances are placed in player order
++  // Instances are launched in player order
 +  gamescopeClients.sort(function (a, b) {
 +    return a.pid - b.pid;
 +  });
@@ -14,14 +14,14 @@ index c07489f..8eb2615 100755
  }
  
 diff --git c/res/splitscreen_kwin_vertical.js w/res/splitscreen_kwin_vertical.js
-index b5cfce4..a90214c 100644
+index b5cfce4..54d968b 100644
 --- c/res/splitscreen_kwin_vertical.js
 +++ w/res/splitscreen_kwin_vertical.js
 @@ -42,6 +42,10 @@ function getGamescopeClients() {
        gamescopeClients.push(allClients[i]);
      }
    }
-+  // Sort by PID so the instances are placed in player order
++  // Instances are launched in player order
 +  gamescopeClients.sort(function (a, b) {
 +    return a.pid - b.pid;
 +  });

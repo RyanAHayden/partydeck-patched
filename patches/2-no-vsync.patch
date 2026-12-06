@@ -1,12 +1,11 @@
 diff --git c/src/main.rs w/src/main.rs
-index 8a638e6..6796915 100755
+index 8a638e6..e8e1ab1 100755
 --- c/src/main.rs
 +++ w/src/main.rs
-@@ -166,6 +166,8 @@ fn main() -> eframe::Result {
+@@ -166,6 +166,7 @@ fn main() -> eframe::Result {
                  eframe::icon_data::from_png_bytes(&include_bytes!("../res/icon.png")[..])
                      .expect("Failed to load icon"),
              ),
-+        // Vsync blocks the UI thread while the window is hidden, so it stops responding
 +        vsync: false,
          ..Default::default()
      };

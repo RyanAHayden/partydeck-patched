@@ -1,5 +1,5 @@
 diff --git c/src/app/app.rs w/src/app/app.rs
-index 4c2912c..22741fa 100644
+index 4a0f59a..89c8b71 100644
 --- c/src/app/app.rs
 +++ w/src/app/app.rs
 @@ -43,6 +43,9 @@ pub struct PartyApp {
@@ -29,11 +29,10 @@ index 4c2912c..22741fa 100644
          match self.cur_page {
              MenuPage::Instances => self.handle_devices_instance_menu(),
              _ => self.handle_gamepad_gui(raw_input),
-@@ -316,6 +322,48 @@ impl PartyApp {
+@@ -313,6 +319,46 @@ impl PartyApp {
          }
      }
  
-+    /// Rescan input devices when /dev/input changes, keeping each instance's devices
 +    fn refresh_input_devices(&mut self) {
 +        let mut nodes: Vec<_> = std::fs::read_dir("/dev/input")
 +            .into_iter()
@@ -67,7 +66,6 @@ index 4c2912c..22741fa 100644
 +                .filter_map(|&d| self.input_devices.iter().position(|n| n.path() == old[d]))
 +                .collect();
 +        }
-+        // Remove instances left with no devices
 +        let count = self.instances.len();
 +        self.instances.retain(|inst| !inst.devices.is_empty());
 +        if self.instances.len() != count {

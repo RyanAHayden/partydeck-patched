@@ -1,18 +1,15 @@
 diff --git c/src/app/app.rs w/src/app/app.rs
-index 196a24b..4c2912c 100644
+index 4b482b2..4a0f59a 100644
 --- c/src/app/app.rs
 +++ w/src/app/app.rs
-@@ -137,6 +137,15 @@ impl eframe::App for PartyApp {
+@@ -137,6 +137,12 @@ impl eframe::App for PartyApp {
      }
  
      fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-+        // Scale the fullscreen UI to the window's height, which can be smaller than the monitor's
 +        if ctx.input(|i| i.viewport().fullscreen) == Some(true) {
-+            let zoom = ctx.screen_rect().height() * ctx.pixels_per_point()
-+                / 560.0
-+                / ctx.native_pixels_per_point().unwrap_or(1.0);
-+            if (zoom - ctx.zoom_factor()).abs() > 0.01 {
-+                ctx.set_zoom_factor(zoom);
++            let height = ctx.screen_rect().height();
++            if (height - 560.0).abs() > 1.0 {
++                ctx.set_zoom_factor(ctx.zoom_factor() * height / 560.0);
 +            }
 +        }
          egui::TopBottomPanel::top("menu_nav_panel").show(ctx, |ui| {

@@ -1,17 +1,19 @@
 diff --git c/src/app/app.rs w/src/app/app.rs
-index 01ad418..196a24b 100644
+index 01ad418..4b482b2 100644
 --- c/src/app/app.rs
 +++ w/src/app/app.rs
-@@ -345,10 +345,16 @@ impl PartyApp {
+@@ -345,10 +345,18 @@ impl PartyApp {
                              }
                          }
                          None => {
-+                            // Use the first profile that isn't taken, or guest if they all are
-+                            let profile = self
-+                                .profiles
-+                                .iter()
-+                                .find(|p| !self.is_profile_in_any_instance(p))
-+                                .cloned();
++                            let profile = match self.options.auto_assign_profiles {
++                                true => self
++                                    .profiles
++                                    .iter()
++                                    .find(|p| !self.is_profile_in_any_instance(p))
++                                    .cloned(),
++                                false => None,
++                            };
                              self.instances.push(Instance {
                                  devices: vec![i],
                                  profname: String::new(),
@@ -20,7 +22,7 @@ index 01ad418..196a24b 100644
                                  monitor: 0,
                                  width: 0,
                                  height: 0,
-@@ -426,6 +432,15 @@ impl PartyApp {
+@@ -426,6 +434,15 @@ impl PartyApp {
          false
      }
  
@@ -36,3 +38,43 @@ index 01ad418..196a24b 100644
      fn is_device_in_instance(&self, instance_index: usize, dev: usize) -> bool {
          if self.instances[instance_index].devices.contains(&dev) {
              return true;
+diff --git c/src/app/app_pages.rs w/src/app/app_pages.rs
+index 7132088..c491ceb 100644
+--- c/src/app/app_pages.rs
++++ w/src/app/app_pages.rs
+@@ -579,6 +579,14 @@ impl PartyApp {
+         if allow_multiple_instances_on_same_device_check.hovered() {
+             self.infotext = "DEFAULT: Disabled\n\nAllow multiple instances on the same device. This can be useful for testing or when one person wants to control multiple instances.".to_string();
+         }
++
++        let auto_assign_profiles_check = ui.checkbox(
++            &mut self.options.auto_assign_profiles,
++            "Give new players an unused profile",
++        );
++        if auto_assign_profiles_check.hovered() {
++            self.infotext = "DEFAULT: Disabled\n\nWhen a new player joins, give them the first saved profile that no other player is using instead of Guest. Players join as Guest once every profile is taken.".to_string();
++        }
+         
+         if ui.button("Erase All Proton Prefix Data").clicked() {
+             if yesno(
+diff --git c/src/app/config.rs w/src/app/config.rs
+index cee23ba..a7fa77c 100644
+--- c/src/app/config.rs
++++ w/src/app/config.rs
+@@ -42,6 +42,8 @@ pub struct PartyConfig {
+     pub pad_filter_type: PadFilterType,
+     #[serde(default)]
+     pub allow_multiple_instances_on_same_device: bool,
++    #[serde(default)]
++    pub auto_assign_profiles: bool,
+     #[serde(default = "default_true")]
+     pub profile_unique_dirs: bool,
+     #[serde(default)]
+@@ -64,6 +66,7 @@ impl Default for PartyConfig {
+             vertical_two_player: false,
+             pad_filter_type: PadFilterType::NoSteamInput,
+             allow_multiple_instances_on_same_device: false,
++            auto_assign_profiles: false,
+             profile_unique_dirs: true,
+             disable_mount_gamedirs: false,
+             check_for_updates: true,
