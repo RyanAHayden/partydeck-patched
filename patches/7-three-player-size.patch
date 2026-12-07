@@ -1,0 +1,43 @@
+diff --git i/src/instance.rs w/src/instance.rs
+index e703ec6..5dc7e8e 100644
+--- i/src/instance.rs
++++ w/src/instance.rs
+@@ -21,7 +21,7 @@ pub fn set_instance_resolutions(
+     let (basewidth, baseheight) = (primary_monitor.width(), primary_monitor.height());
+     let playercount = instances.len();
+ 
+-    for instance in instances {
++    for (index, instance) in instances.iter_mut().enumerate() {
+         let (mut w, mut h) = match playercount {
+             1 => (basewidth, baseheight),
+             2 => {
+@@ -31,6 +31,8 @@ pub fn set_instance_resolutions(
+                     (basewidth, baseheight / 2)
+                 }
+             }
++            // The splitscreen scripts give player 1 of 3 the whole top half
++            3 if index == 0 => (basewidth, baseheight / 2),
+             _ => (basewidth / 2, baseheight / 2),
+         };
+         if h < 600 && cfg.gamescope_fix_lowres {
+@@ -54,8 +56,11 @@ pub fn set_instance_resolutions_multimonitor(
+         mon_playercounts[mon] += 1;
+     }
+ 
++    let mut mon_indexes: Vec<usize> = vec![0; monitors.len()];
+     for instance in instances.iter_mut() {
+         let playercount = mon_playercounts[instance.monitor];
++        let index = mon_indexes[instance.monitor];
++        mon_indexes[instance.monitor] += 1;
+         let (basewidth, baseheight) = (
+             monitors[instance.monitor].width(),
+             monitors[instance.monitor].height(),
+@@ -70,6 +75,8 @@ pub fn set_instance_resolutions_multimonitor(
+                     (basewidth, baseheight / 2)
+                 }
+             }
++            // The splitscreen scripts give player 1 of 3 the whole top half
++            3 if index == 0 => (basewidth, baseheight / 2),
+             _ => (basewidth / 2, baseheight / 2),
+         };
+         if h < 600 && cfg.gamescope_fix_lowres {
