@@ -21,6 +21,7 @@ two files is exactly what the official release ships.
 | [`5-player-order`](patches/5-player-order.patch) | Splitscreen places the games in player order. It placed them in the order their windows appeared, so a game that started faster could take player 1's spot. |
 | [`6-hotplug`](patches/6-hotplug.patch) | Controllers plugged in while PartyDeck is open show up by themselves, without the 🎮🔄 button (which also removed every player). Players keep their controllers; a player whose controllers are all unplugged is removed. |
 | [`7-three-player-size`](patches/7-three-player-size.patch) | With three players, player 1 renders at the size of the whole top half the splitscreen gives them (such as 3840x1080), not a quarter of the screen stretched to fit. |
+| [`8-kbm-filter`](patches/8-kbm-filter.patch) | The controller filter (such as "Only Steam Input") applies to controllers only. It also hid every mouse and keyboard, so with it set no player could use one. |
 
 ## Updating
 

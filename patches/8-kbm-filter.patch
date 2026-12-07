@@ -1,0 +1,14 @@
+diff --git i/src/input.rs w/src/input.rs
+index 9e5874b..ea04a98 100755
+--- i/src/input.rs
++++ w/src/input.rs
+@@ -181,7 +181,8 @@ pub fn scan_input_devices(filter: &PadFilterType) -> Vec<InputDevice> {
+             pads.push(InputDevice {
+                 path: dev.0.to_str().unwrap().to_string(),
+                 dev: dev.1,
+-                enabled,
++                // the controller filter is for gamepads: it kept every mouse and keyboard out too
++                enabled: enabled || device_type != DeviceType::Gamepad,
+                 device_type,
+                 has_button_held: false,
+             });
